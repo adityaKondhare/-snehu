@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Happy New Year, Snehu</title>
+<meta name="claude:search" content="A romantic interactive 3D New Year greeting made with three.js. A couple sits in a boat on a moonlit lake that mirrors a starry night sky and fireworks, with a live countdown. The visitor scrolls up into the sky, opens twelve glowing lanterns, reads a love letter, touches a beating heart of light and releases a wish that becomes a star. Also known as a New Year card, love letter website or 3D e-card.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400&family=Mulish:wght@400;600;700&family=Yeseva+One&display=swap">
+<style>
+:root{--wine:#060a1e;--glow:#ffe3a3;--pale:#fff0ea}
+*{box-sizing:border-box;min-width:0}
+html{touch-action:pan-y;background:var(--wine)}
+body{margin:0;color-scheme:dark;background:linear-gradient(#04071a,#0b1538 60%,#21386b) fixed;color:var(--pale);font:17px/1.6 Mulish,system-ui,sans-serif;overflow-x:clip}
+#gl{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;display:block}
+section{position:relative;z-index:1;min-height:100vh;min-height:100svh;padding:clamp(34px,8vh,80px) 20px 26px;text-align:center;display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance;text-shadow:0 2px 20px #060a1e}
+h1{font-size:clamp(42px,8.4vw,84px)}h2{font-size:clamp(32px,5vw,48px)}
+p{margin:12px 0 0;max-width:44ch;text-wrap:balance;text-shadow:0 0 6px #060a1e,0 1px 12px #060a1e}
+.push{margin-top:auto}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+button,input{font:inherit}
+button,.btn{min-height:48px;padding:10px 22px;border:0;border-radius:99px;background:var(--glow);color:var(--wine);font-weight:700;cursor:pointer}
+button:hover,.btn:hover{background:#fff}.btn{display:inline-grid;place-items:center;text-decoration:none}button.alt{background:#17244f;color:var(--pale);box-shadow:inset 0 0 0 2px #ff9a88}button.alt:hover{background:#26397a}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<style>
+.top{transition:opacity .9s}.hush .top{opacity:0}
+.top p{margin-inline:auto}
+.clock{display:flex;justify-content:center;gap:clamp(18px,4vw,36px);margin-top:16px}
+.clock b{display:block;font:400 clamp(34px,6vw,52px)/1 "Yeseva One",Georgia,serif;color:var(--glow);font-variant-numeric:tabular-nums;text-shadow:0 2px 18px #060a1e}
+.clock span{font-size:14px}
+.row .btn{padding-inline:20px}@media(max-width:480px){#hero .row{gap:8px;flex-wrap:nowrap}#hero .row>*{padding-inline:12px;font-size:15px;white-space:nowrap}}.tip{font-size:15px;margin:10px 0 0}
+</style>
+<section id="hero">
+<div class="top"><h1>Happy New Year, Snehu</h1><p id="line">Our countdown to 2027</p>
+<div class="clock" id="clock" role="timer"><div><b id="h">00</b><span>hours</span></div><div><b id="m">00</b><span>minutes</span></div><div><b id="s">00</b><span>seconds</span></div></div></div>
+<div class="push row"><button id="name">Write my name</button><button id="song">Play our song</button><button class="alt" id="play">Music</button></div>
+<p class="tip">Tap the sky, then scroll up to the stars</p>
+</section>
+
+<style>
+.card{width:min(440px,100%);min-height:112px;padding:16px 22px;border-radius:22px;background:#ffdcd0;color:#4a0f2e;display:grid;align-content:center;margin-bottom:14px}
+.card b{font:400 25px/1.2 "Yeseva One",Georgia,serif;color:#a8204c}.card span{font-size:18px;line-height:1.4}
+#list{display:none;list-style:none;padding:0;margin:24px 0;max-width:520px}.nogl #list{display:block}.nogl #gl,.nogl .card,.nogl #next,.nogl .tip,.nogl #name,.nogl #beat{display:none}
+</style>
+<style>
+#yt{position:fixed;z-index:5;right:12px;bottom:12px;width:220px;border-radius:16px;overflow:hidden;background:#0b1538;box-shadow:0 10px 36px #02040f}
+#yt[hidden]{display:none}@media(max-width:760px){.tune section{min-height:calc(100svh + 262px);padding-bottom:276px}}#yt iframe{display:block;width:220px;height:200px;border:0}#ytx{width:100%;border-radius:0;min-height:44px;background:#17244f;color:#fff0ea}
+</style>
+<aside id="yt" aria-label="Our song" hidden><div id="frame"></div><button id="ytx">Stop our song</button></aside>
+<section id="lans">
+<h2>Twelve lanterns are waiting for you</h2><p>Each one holds a wish for a month of your 2027. Tap to open them.</p>
+<ul id="list"></ul>
+<div class="card push" role="status"><b id="mon">Pick any lantern</b><span id="msg">They open in any order you like.</span></div>
+<button id="next">Open the next one</button>
+</section>
+
+<style>
+.paper{margin:auto;max-width:620px;padding:clamp(28px,6vw,54px) clamp(22px,6vw,54px);border-radius:10px;background:#ffe4da;color:#4a0f2e;text-align:left;text-wrap:wrap;box-shadow:0 24px 70px #02040f;user-select:text;-webkit-user-select:text}
+.paper *{text-shadow:none}.paper p{margin-top:17px;max-width:none}
+.paper .sign{font:400 31px/1.3 Kalam,cursive;margin-top:26px;color:#a8204c}
+</style>
+<section id="letter"><div class="paper">
+<h2>A letter for my Snehu</h2>
+<p>Everyone is counting down to midnight tonight. I keep counting something else: all the ordinary days this year that became good ones because you were in them.</p>
+<p>Thank you for your laugh, for your patience with me, and for the way a bad day gets smaller the moment I talk to you. You may not notice yourself doing any of it. I do.</p>
+<p>I don’t know everything 2027 will bring. I only know who I want beside me when it arrives, on the easy days and on the hard ones too.</p>
+<p>So this is my first wish of the new year, and it is the same as my last wish of the old one. It’s you.</p>
+<p>I love you, Snehu. Please forgive me for my past mistakes. I will never be that same person again, and I am constantly working on myself, for us.</p>
+<p>Don’t give up on me. Trust me, and trust our love. Respect the journey we have made together, and believe in it, the way I believe in you.</p>
+<p class="sign">Yours always,<br>Aditya</p>
+</div></section>
+
+<section id="heart">
+<h2>This one beats for you</h2><p id="why" role="status">Touch it and see what happens.</p>
+<button class="push" id="beat">Touch my heart</button>
+</section>
+
+<style>
+#wf{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px;width:min(540px,100%)}
+#wish{flex:1 1 230px;min-height:48px;padding:10px 20px;border-radius:99px;border:2px solid #ffb59c;background:#060a1e;color:#fff}
+#wish::placeholder{color:#f3bfb4}
+footer{font-size:15px;text-shadow:0 1px 8px #060a1e}
+</style>
+<section id="sky">
+<h2>Now send up your own wish</h2><p>Let it go and watch it become a star. It isn’t saved or sent anywhere, so tell me only if you want to.</p>
+<form id="wf"><input id="wish" maxlength="60" autocomplete="off" aria-label="Your wish for 2027" placeholder="My wish for 2027"><button>Release the lantern</button></form>
+<p id="said" role="status"></p>
+<footer class="push">Made for Snehu, with love from Aditya</footer>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=(a,b)=>a+Math.random()*(b-a);
+const months=[['January','Slow mornings and a fresh start'],['February','More hugs than you can count'],['March','Sunshine on the days you need it'],['April','A reason to laugh until it hurts'],['May','Cold mangoes and long evenings'],['June','First rain, and hot chai for two'],['July','Long drives and your favourite songs'],['August','Courage for the thing you keep dreaming of'],['September','Good news when you least expect it'],['October','A home full of light'],['November','Time to rest, without any guilt'],['December','Us, right here, counting down again']];
+$('list').innerHTML=months.map(([a,b])=>`<li><b>${a}:</b> ${b}</li>`).join('');
+let world=null,party=false;
+
+/* ---------- sound ---------- */
+let ac,timer;const F={C4:261.6,D4:293.7,F4:349.2,G4:392,A4:440,C5:523.3,D5:587.3};
+const song='C4 1,F4 1.5,F4 .5,F4 1,A4 1,G4 1.5,F4 .5,G4 1,A4 1,F4 1.5,F4 .5,A4 1,C5 1,D5 3,D5 1,C5 1.5,A4 .5,A4 1,F4 1,G4 1.5,F4 .5,G4 1,A4 1,F4 1.5,D4 .5,D4 1,C4 1,F4 3'.split(',').map(x=>x.split(' '));
+function note(f,at,v,len){for(const[m,a]of[[1,1],[2,.35],[4,.1]]){const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f*m;q.gain.setValueAtTime(0,at);q.gain.linearRampToValueAtTime(v*a,at+.012);q.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(q).connect(ac.destination);o.start(at);o.stop(at+len)}}
+function sing(){let at=ac.currentTime+.1;const b=.62;song.forEach(([n,d])=>{note(F[n]*2,at,.12,1.8);if(+d>=1.5)note(F[n]/2,at,.08,2.4);at+=d*b});timer=setTimeout(sing,(at-ac.currentTime+1)*1000)}
+const chime=i=>{if(ac)note([349.2,392,440,523.3,587.3][i%5]*(i>4?2:1)*(i>9?2:1),ac.currentTime,.1,1.6)};
+// our song: YouTube's own player, inside the page, from 0:23
+const songOff=()=>{document.body.classList.remove('tune');$('yt').hidden=true;$('frame').textContent='';$('song').textContent='Play our song'};
+$('song').onclick=()=>{if(!$('yt').hidden)return songOff();if(ac)$('play').click();const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/8SYPKQMW_2Q?start=23&autoplay=1&playsinline=1&rel=0';f.title='Our song';f.allow='autoplay; encrypted-media; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';$('frame').append(f);document.body.classList.add('tune');$('yt').hidden=false;$('song').textContent='Stop our song'};
+$('ytx').onclick=songOff;
+$('play').onclick=()=>{if(!ac&&!$('yt').hidden)songOff();if(ac){clearTimeout(timer);ac.close();ac=null;$('play').textContent='Music';return}
+ try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();sing();$('play').textContent='Stop'}catch(e){ac=null;$('play').textContent='No sound'}};
+
+/* ---------- 3D world ---------- */
+function build(){
+const T=THREE,cv=$('gl'),R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+const S=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.1,600),V=(x,y,z)=>new T.Vector3(x,y,z),add=(g,...o)=>(g.add(...o),g);
+const moonDir=V(.50,.24,-.85).normalize(),time={value:0},starZ={value:1};
+const skyFn=`float hs(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*ns(p);p=p*2.03+7.;a*=.5;}return s;}
+vec3 sky(vec3 d){float h=max(d.y,0.);vec3 c=mix(vec3(.16,.27,.47),vec3(.06,.11,.27),smoothstep(0.,.2,h));c=mix(c,vec3(.016,.028,.095),smoothstep(.12,.75,h));
+float q=dot(d,normalize(vec3(.90,.36,.20))),n=fb(d*4.+3.),b=exp(-q*q*16.)*smoothstep(.28,.72,n)*1.25,core=exp(-q*q*70.)*smoothstep(.35,.7,fb(d*9.)),dust=smoothstep(.46,.66,fb(d*7.+20.))*exp(-q*q*60.);
+c+=b*vec3(.20,.24,.46)+core*vec3(.46,.32,.40);c*=1.-dust*.55;return c;}`;
+const wpos='varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}';
+
+// soft round glow texture
+const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return new T.CanvasTexture(c)};
+const glow=tex(128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.42)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
+const sprite=(map,color,s,o=1,blend=T.AdditiveBlending)=>{const p=new T.Sprite(new T.SpriteMaterial({map,color,opacity:o,transparent:true,depthWrite:false,blending:blend}));p.scale.set(s,s,1);p.renderOrder=2;return p};
+
+// far sky follows the camera
+const far=new T.Group();S.add(far);
+const cube=new T.WebGLCubeRenderTarget(1024),bake=new T.Scene();bake.add(new T.Mesh(new T.SphereGeometry(5,48,32),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:skyFn+'varying vec3 d;void main(){gl_FragColor=vec4(sky(normalize(d)),1.);}'})));new T.CubeCamera(.1,10,cube).update(R,bake);
+const dome=new T.Mesh(new T.SphereGeometry(400,32,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{c:{value:cube.texture}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform samplerCube c;varying vec3 d;void main(){vec3 k=textureCube(c,d).rgb;k+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)-.5)/170.;gl_FragColor=vec4(k,1.);}'}));dome.renderOrder=-10;far.add(dome);
+{const n=3600,p=new Float32Array(n*3),q=new Float32Array(n);for(let i=0;i<n;i++){const a=rnd(0,6.283),y=Math.pow(Math.random(),1.25)*.96+.03,r=Math.sqrt(1-y*y);p.set([Math.cos(a)*r*300,y*300,Math.sin(a)*r*300],i*3);q[i]=Math.random()}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('q',new T.BufferAttribute(q,1));
+const st=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:time,z:starZ},vertexShader:'attribute float q;uniform float t,z;varying float a;varying vec3 k;void main(){a=(.35+.65*q)*(.7+.3*sin(t*(.6+q*2.)+q*90.));k=mix(vec3(.72,.83,1.),vec3(1.,.88,.72),fract(q*37.));gl_PointSize=(1.25+pow(q,14.)*5.5+q*q*.9)*z;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float a;varying vec3 k;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(k,a*smoothstep(.5,.08,r));}'}));st.renderOrder=-9;far.add(st)}
+const moonTex=tex(256,256,g=>{g.fillStyle='#f4f3ea';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.clip();g.fillStyle='#cfd3da';for(const[x,y,r]of[[88,92,30],[150,70,17],[164,142,36],[92,170,20],[128,214,17],[212,98,13]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}});
+const halo=sprite(glow,'#8fb0ff',120,.42);halo.position.copy(moonDir).multiplyScalar(290);const moon=sprite(moonTex,'#ffffff',28,1,T.NormalBlending);moon.position.copy(moonDir).multiplyScalar(280);halo.renderOrder=-8;moon.renderOrder=-7;far.add(halo,moon);
+
+// hills and their reflection
+for(const[r,base,amp,col,k]of[[170,13,9,'#121d42',3],[125,6,5,'#070c22',5]]){const p=[],ix=[],n=180;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,h=base+amp*(Math.sin(a*k+r)*.5+Math.sin(a*k*2+1)*.32+Math.sin(a*k*5)*.1);p.push(Math.cos(a)*r,0,Math.sin(a)*r,Math.cos(a)*r,h,Math.sin(a)*r);if(i<n){const b=i*2;ix.push(b,b+1,b+2,b+1,b+3,b+2)}}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);const m=new T.Mesh(g,new T.MeshBasicMaterial({color:col,side:T.DoubleSide})),_=0;S.add(m)}
+
+// water
+const rt=new T.WebGLRenderTarget(4,4,{samples:2}),vp={value:new T.Matrix4()},vcam=new T.PerspectiveCamera(50,1,.1,600),clip=[new T.Plane(V(0,1,0),.02)],full={value:1};
+const water=new T.Mesh(new T.CircleGeometry(300,64),new T.ShaderMaterial({uniforms:{t:time,r:{value:rt.texture},vp,full},vertexShader:wpos,fragmentShader:`varying vec3 w;uniform float t,full;uniform sampler2D r;uniform mat4 vp;
+float hs(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*45758.5);}float ns(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+float ht(vec2 p){return ns(p*vec2(.5,1.1)+t*vec2(.12,.3))+.5*ns(p*vec2(1.1,2.6)-t*vec2(.2,.35))+.22*ns(p*vec2(2.6,6.)+t*.5);}
+void main(){vec3 v=cameraPosition-w;float d=length(v);v/=d;float e=.06+d*.004;vec2 p=w.xz;float h=ht(p);vec2 n=vec2(ht(p+vec2(e,0.))-h,ht(p+vec2(0.,e))-h)/e;float f=1./(1.+d*.045);
+vec4 q=vp*vec4(w,1.);vec2 u=q.xy/q.w*.5+.5;u+=n*vec2(.010,.026)*(f+.12);vec3 c=vec3(0.);for(int i=0;i<5;i++){float k=float(i)-2.;c+=texture2D(r,clamp(u+vec2(0.,k*.0045*(1.+abs(n.y))),.002,.998)).rgb*(i==2?.36:.16);}
+float fr=.42+.58*pow(1.-max(v.y,0.),2.2);vec3 deep=vec3(.012,.035,.085);c=mix(deep,c*vec3(.9,.97,1.06),fr);c+=vec3(.05,.08,.15)*max(0.,n.y)*f*.5;gl_FragColor=vec4(mix(vec3(.05,.09,.2),c,full),1.);}`}));water.rotation.x=-Math.PI/2;S.add(water);
+function reflect(){water.visible=false;const a=cam.rotation;vcam.position.set(cam.position.x,-cam.position.y,cam.position.z);vcam.rotation.set(-a.x,a.y,0,'YXZ');vcam.aspect=cam.aspect;vcam.updateProjectionMatrix();vcam.updateMatrixWorld();vp.value.multiplyMatrices(vcam.projectionMatrix,vcam.matrixWorldInverse);
+ const P=px.value,z=starZ.value;px.value=P*rt.height/(H*R.getPixelRatio());starZ.value=Math.max(1,z*.95);far.position.copy(vcam.position);R.clippingPlanes=clip;R.setRenderTarget(rt);R.render(S,vcam);R.setRenderTarget(null);R.clippingPlanes=[];px.value=P;starZ.value=z;far.position.copy(cam.position);water.visible=true}
+
+// lantern shape
+const lg=new T.LatheGeometry([[.3,0],[.4,.12],[.53,.7],[.5,1],[.32,1.2],[0,1.27]].map(a=>new T.Vector2(...a)),20);
+{const p=lg.attributes.position,c=[],A=new T.Color('#fff3c0'),B=new T.Color('#ff7a55');for(let i=0;i<p.count;i++){const k=A.clone().lerp(B,Math.min(1,Math.pow(p.getY(i)/1.2,.8)));c.push(k.r,k.g,k.b)}lg.setAttribute('color',new T.Float32BufferAttribute(c,3))}
+const lm=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+
+// drifting lanterns, and floating ones on the lake
+const N=64,am=new T.InstancedMesh(lg,lm,N);am.frustumCulled=false;
+const gp=new Float32Array(N*3),gg=new T.BufferGeometry();gg.setAttribute('position',new T.BufferAttribute(gp,3));const gm=o=>new T.PointsMaterial({map:glow,color:'#ff9a55',size:5,transparent:true,opacity:o,depthWrite:false,blending:T.AdditiveBlending});
+const g1=new T.Points(gg,gm(.55));g1.renderOrder=2;g1.frustumCulled=false;S.add(am,g1);
+const drift=Array.from({length:N},(_,i)=>{const lake=i<18,side=i%2?1:-1;return lake?{lake,x:side*rnd(3.2,17),y:.02,z:rnd(-34,2),s:rnd(.45,.75),q:rnd(0,9)}:{x:side*rnd(5,42),y:rnd(3,48),z:rnd(-48,-16),s:rnd(.8,1.5),q:rnd(0,9),v:rnd(.12,.35)}});
+const M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler();
+
+// boat and couple
+S.add(new T.HemisphereLight('#a9bbf2','#1c2450',.72));const dl=new T.DirectionalLight('#cfdcff',.6);dl.position.set(7,6,-4);S.add(dl);const warm=new T.PointLight('#ffb468',.95,10,1.3);
+const boat=new T.Group();boat.position.set(0,.05,1);S.add(boat);
+const L=c=>new T.MeshLambertMaterial({color:c,side:T.DoubleSide}),mesh=(g,m,x=0,y=0,z=0,sx=1,sy=sx,sz=sx)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);return o};
+{const p=[],ix=[],A=36,B=14,wd=t=>1.5*Math.pow(Math.max(0,1-t*t),.55),sh=t=>.42+.5*t*t;for(let i=0;i<=A;i++){const t=i/A*2-1;for(let j=0;j<=B;j++){const a=j/B*Math.PI;p.push(Math.cos(a)*wd(t),sh(t)-Math.sin(a)*.75*(1-t*t*.6),t*2.7)}}
+for(let i=0;i<A;i++)for(let j=0;j<B;j++){const a=i*(B+1)+j,b=a+B+1;ix.push(a,b,a+1,b,b+1,a+1)}
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();boat.add(new T.Mesh(g,L('#8a3340')));
+for(const s of[1,-1]){const pts=[];for(let i=0;i<=40;i++){const t=i/20-1;pts.push(V(s*wd(t),sh(t),t*2.7))}boat.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),60,.055,6),L('#ffb48c')))}
+boat.add(mesh(new T.BoxGeometry(2.7,.1,.75),L('#c4604f'),0,.42,.2))}
+const ball=new T.SphereGeometry(1,28,20),lathe=a=>new T.LatheGeometry(a.map(q=>new T.Vector2(...q)),28);
+const him=new T.Group(),her=new T.Group();him.position.set(.42,.46,.2);her.position.set(-.42,.46,.2);boat.add(him,her);
+him.add(mesh(lathe([[0,0],[.47,0],[.45,.35],[.5,.85],[.44,1.05],[.2,1.18],[0,1.2]]),L('#1f6d73'),0,0,0,1,1,.72),mesh(new T.CylinderGeometry(.13,.14,.25,14),L('#b06c47'),0,1.24,0),mesh(ball,L('#bd774f'),0,1.6,0,.31,.35,.32),mesh(ball,L('#231019'),0,1.69,.05,.345,.33,.345));
+him.add(mesh(ball,L('#bd774f'),.31,1.56,0,.05,.08,.06));
+her.add(mesh(lathe([[0,0],[.5,0],[.42,.35],[.4,.75],[.34,.95],[.15,1.05],[0,1.07]]),L('#ffc89a'),0,0,0,1,1,.74));
+const head=new T.Group();head.position.set(.05,1.05,0);head.rotation.z=-.3;her.add(head);
+head.add(mesh(ball,L('#cf8a60'),0,.33,-.04,.28,.32,.29),mesh(ball,L('#3b1420'),0,.38,.05,.335,.35,.335));
+{const hair=mesh(lathe([[0,-1.1],[.12,-1.05],[.24,-.8],[.29,-.4],[.31,.1],[.24,.4],[0,.5]]),L('#3b1420'),-.02,.2,.2,1,1,.62);hair.rotation.z=.2;hair.position.z=.33;head.add(hair)}
+for(const[x,y,c]of[[-.2,.52,'#ff7d8b'],[-.1,.6,'#fff0ea'],[-.29,.42,'#fff0ea']])head.add(mesh(ball,new T.MeshBasicMaterial({color:c}),x,y,.47,.07));
+{const limb=(m,rad,...a)=>boat.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(a.map(q=>V(...q))),28,rad,12),m)),dot=(m,x,y,z,a,b=a,c=a)=>{const o=mesh(ball,m,x,y,z,a,b,c);boat.add(o);return o};
+const knit=L('#1f6d73'),cuff=L('#2f8f92'),skin=L('#c17c54'),dress=L('#ffc89a'),herSkin=L('#cf8a60');
+// his left arm goes behind her back, under her hair, and holds her arm
+dot(knit,.07,1.36,.27,.15);limb(knit,.118,[.07,1.36,.27],[-.1,1.27,.46],[-.38,1.13,.53],[-.66,1.02,.5],[-.8,.97,.43]);dot(cuff,-.79,.975,.435,.128);
+const palm=dot(skin,-.9,.95,.36,.085,.1,.1);palm.rotation.set(0,.75,.15);
+for(let i=0;i<4;i++){const y=1.02-i*.05;limb(skin,.027,[-.91,y,.36],[-1.02,y-.015,.27],[-1.045,y-.03,.15],[-1.02,y-.04,.07]);dot(skin,-1.02,y-.04,.07,.027)}
+limb(skin,.03,[-.88,1.02,.36],[-.93,1.09,.3],[-.97,1.12,.22]);dot(skin,-.97,1.12,.22,.03);
+// his right arm rests on his knee
+dot(knit,.82,1.36,.2,.15);limb(knit,.118,[.82,1.36,.2],[.98,1.12,.22],[1,.88,.12],[.86,.74,-.14]);dot(skin,.8,.72,-.24,.1);
+// her arm, resting in her lap
+dot(dress,-.76,1.25,.2,.125);limb(dress,.1,[-.76,1.25,.2],[-.9,1.06,.2],[-.93,.86,.16]);limb(herSkin,.07,[-.93,.88,.16],[-.9,.7,.02],[-.68,.62,-.2])}
+{const l=mesh(lg,lm,0,.75,-2.05,.6);boat.add(l);const gl=sprite(glow,'#ffa558',3,.75);gl.position.set(0,1.15,-2.05);boat.add(gl);warm.position.set(0,1.5,1.9);boat.add(warm)}
+
+// particle pool: fireworks, sparks and the name
+const PN=5200,pp=new Float32Array(PN*3).fill(-999),pc=new Float32Array(PN*3),ps=new Float32Array(PN),A=Array(PN).fill(null);let pi=0;
+const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pp,3));pg.setAttribute('color',new T.BufferAttribute(pc,3));pg.setAttribute('sz',new T.BufferAttribute(ps,1));const px={value:800};
+const pmat=k=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{px,k:{value:k}},vertexShader:'attribute vec3 color;attribute float sz;uniform float px;varying vec3 c;void main(){c=color;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=min(90.,sz*px/max(.5,-p.z));gl_Position=projectionMatrix*p;}',fragmentShader:'uniform float k;varying vec3 c;void main(){float r=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,0.,r);gl_FragColor=vec4((c+smoothstep(.35,0.,r)*.45*length(c))*a*a*k,1.);}'});
+const pts=new T.Points(pg,pmat(1.25));pts.renderOrder=3;pts.frustumCulled=false;S.add(pts);
+const spark=(p,v,c,s,life,o)=>{A[pi]=Object.assign({x:p.x,y:p.y,z:p.z,vx:v.x,vy:v.y,vz:v.z,c,s,life,l:life,g:1.6,k:1.7},o);pi=(pi+1)%PN};
+const cols=['#ffd98a','#ff8f86','#ffffff','#74dccc','#ff5f92'].map(c=>new T.Color(c)),pick=()=>cols[Math.random()*5|0];
+const rockets=[],X=V(),Y=V(),Z=V();
+function axes(){cam.matrixWorld.extractBasis(X,Y,Z)}
+function at(nx,ny,d,c=cam){c.updateMatrixWorld();const v=V(nx,ny,.5).unproject(c).sub(c.position).normalize(),f=V(0,0,-1).applyQuaternion(c.quaternion);return v.multiplyScalar(d/v.dot(f)).add(c.position)}
+function rocket(nx=rnd(-.85,.85),ny=rnd(.1,.85),kind,c=pick()){if(rockets.length>14)return;const e=at(nx,ny,38);if(still){burst(e,kind);return}rockets.push({p:V(e.x+rnd(-2,2),Math.max(.2,e.y-20),e.z),e,kind,c})}
+function burst(p,kind,c=pick()){axes();const heart=kind==='heart'||(!kind&&Math.random()<.28),n=heart?110:150,c2=pick();
+ for(let i=0;i<n;i++){const v=V();if(heart){const a=i/n*6.283,x=16*Math.sin(a)**3,y=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);v.addScaledVector(X,x*.58).addScaledVector(Y,y*.58).addScaledVector(Z,rnd(-.5,.5))}else v.randomDirection().multiplyScalar(i%3?rnd(9,11.5):rnd(4,6));
+ spark(p,v,heart?cols[4]:i%3?c:c2,heart?.62:.55,rnd(1.6,2.5))}
+ if(ac){const o=ac.createOscillator(),q=ac.createGain();o.frequency.setValueAtTime(130,ac.currentTime);o.frequency.exponentialRampToValueAtTime(40,ac.currentTime+.3);q.gain.setValueAtTime(.07,ac.currentTime);q.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.4);o.connect(q).connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}}
+
+let hush=0;
+function writeName(){const c=document.createElement('canvas');c.width=520;c.height=190;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='150px "Yeseva One",Georgia,serif';g.fillText('Snehu',260,92,500);
+ const d=g.getImageData(0,0,520,190).data,q=[];for(let y=0;y<190;y+=5)for(let x=0;x<520;x+=5)if(d[(y*520+x)*4+3]>120)q.push([x,y]);
+ axes();const D=30,o=at(0,.42,D),hw=Math.tan(cam.fov*Math.PI/360)*D*cam.aspect,s=Math.min(hw*1.75,26)/520;
+ const from=o.clone().addScaledVector(Y,-9);
+ for(const[x,y]of q){const tg=o.clone().addScaledVector(X,(x-260)*s).addScaledVector(Y,(95-y)*s),c=cols[x<260?0:4].clone().lerp(cols[2],Math.random()*.5);spark(still?tg:from,V().randomDirection().multiplyScalar(still?0:rnd(4,16)),c,Math.max(.2,s*11),6.5+rnd(0,1.2),{t:tg,g:1.2})}
+ document.body.classList.add('hush');hush=7.4;
+ if(!still)setTimeout(()=>{rocket(-.6,.05,'heart');rocket(.6,.05,'heart')},2200)}
+
+// camera stops, one per section
+const D2=Math.PI/180,stops=[['hero',V(0,2.75,9.6),1.5],['lans',V(0,14,8),36],['letter',V(0,25,9),30],['heart',V(0,34,4),46],['sky',V(0,3.6,15),7]].map(([id,p,a])=>({el:$(id),p,a:a*D2}));
+const tmp=new T.PerspectiveCamera(50,1,.1,600);
+
+// the twelve wish lanterns
+const twelve=months.map(([m],i)=>{const g=new T.Group(),b=new T.Mesh(lg,lm.clone());b.position.y=-.62;b.material.color.set('#c98a8a');const gl=sprite(glow,'#ff9450',3.4,.35);
+ const lab=sprite(tex(128,64,c=>{c.font='600 44px Mulish,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#4a0f2e';c.fillText(m.slice(0,3),64,34)}),'#fff',1,1,T.NormalBlending);lab.scale.set(.95,.475,1);lab.center.set(.5,.5);lab.material.depthTest=false;lab.renderOrder=4;
+ add(g,b,gl,lab);S.add(g);return{g,b,gl,home:V(),open:0,on:false,q:i*1.7}});
+let opened=[];
+function openL(i){const t=twelve[i];if(!t)return;$('mon').textContent=months[i][0];$('msg').textContent=months[i][1];chime(i);t.spin=1;if(!t.on){t.on=true;opened.push(i);
+ for(let k=0;k<46;k++)spark(t.g.position,V().randomDirection().multiplyScalar(rnd(1,4)),cols[k%2?0:1],.2,rnd(.8,1.8),{g:.6});
+ if(opened.length===12){$('next').textContent='Light the sky again';setTimeout(finale,900)}else $('next').textContent=`Open the next one (${12-opened.length} left)`}}
+function finale(){for(let i=0;i<9;i++)setTimeout(()=>rocket(rnd(-.8,.8),rnd(-.2,.8),i%2?'heart':'round'),still?0:i*280)}
+$('next').onclick=()=>{const i=twelve.findIndex(t=>!t.on);i<0?finale():openL(i)};
+
+// heart of light
+const hn=3000,hp=[],hq=[];while(hq.length<hn){const a=rnd(0,6.283),sp=Math.hypot(48*Math.sin(a)**2*Math.cos(a),-13*Math.sin(a)+10*Math.sin(2*a)+6*Math.sin(3*a)+4*Math.sin(4*a));if(Math.random()>sp/30)continue;const u=Math.pow(Math.random(),.33),z=.5*Math.sqrt(1-u*u)*(Math.random()<.5?-1:1);hp.push(16*Math.sin(a)**3/13.5*u,(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)+2)/13.5*u,z);hq.push(Math.random())}
+const hg=new T.BufferGeometry();hg.setAttribute('position',new T.Float32BufferAttribute(hp,3));hg.setAttribute('q',new T.Float32BufferAttribute(hq,1));
+const hu={t:time,b:{value:0},x:{value:0},px},heart=new T.Points(hg,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:hu,vertexShader:'attribute float q;uniform float t,b,x,px;varying vec3 c;void main(){vec3 p=position*(1.+b*.12)+.015*sin(t*2.+q*60.);vec3 d=normalize(position+vec3(sin(q*91.),cos(q*57.),sin(q*33.))*.6);p+=d*x*(1.+q*2.6);c=mix(vec3(1.,.2,.42),vec3(1.,.72,.5),q*q)*(.55+.45*sin(t*3.+q*80.));vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=(.1+q*.13)*px/-m.z;gl_Position=projectionMatrix*m;}',fragmentShader:'varying vec3 c;void main(){float a=smoothstep(.5,0.,length(gl_PointCoord-.5));gl_FragColor=vec4(c*a*1.1,1.);}'}));heart.frustumCulled=false;heart.renderOrder=3;S.add(heart);
+const hglow=sprite(glow,'#ff3d6e',9,.35);S.add(hglow);
+const why=['That was for your smile.','That was for your kind heart.','That was for every call that made my day.','That was for being so completely you.','That was for all the days still to come.','And that one is just because I love you.'];let wi=0,boom=0;
+$('beat').onclick=()=>{boom=1;$('why').textContent=why[wi++%why.length];chime(wi+4)};
+
+// her wish
+const flying=[];
+function release(txt){const g=new T.Group(),b=new T.Mesh(lg,lm);b.scale.setScalar(1.75);b.position.y=-1.1;const gl=sprite(glow,'#ffa050',6,.6);
+ const lab=sprite(tex(256,256,c=>{c.font='700 46px Mulish,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#4a0f2e';const w=[];let l='';for(const a of txt.split(/\s+/)){if(l&&c.measureText(l+' '+a).width>225){w.push(l);l=a}else l=l?l+' '+a:a}w.push(l);const z=Math.min(46,250/w.length/1.15);c.font=`700 ${z}px Mulish,sans-serif`;w.forEach((a,i)=>c.fillText(a,128,128+(i-(w.length-1)/2)*z*1.15,240))}),'#fff',1.55,1,T.NormalBlending);lab.material.depthTest=false;lab.renderOrder=4;lab.position.y=.05;
+ add(g,b,gl,lab);g.position.set(0,3.4,1);S.add(g);flying.push({g,t:0,x:rnd(-1.6,1.6)})}
+
+// layout
+let W=1,H=1;
+function size(){W=cv.clientWidth;H=cv.clientHeight;R.setSize(W,H,false);cam.aspect=tmp.aspect=W/H;cam.updateProjectionMatrix();tmp.updateProjectionMatrix();px.value=H*R.getPixelRatio()/(2*Math.tan(25*D2));starZ.value=Math.max(1,R.getPixelRatio()*.95);{const q=R.getPixelRatio()*.72;rt.setSize(W*q|0,H*q|0)}
+ const tall=W/H<.95,nc=tall?3:W/H<1.35?4:6,nr=12/nc;tmp.position.copy(stops[1].p);tmp.rotation.set(stops[1].a,0,0);
+ const sc=tall?Math.min(1.25,W/H*2.35):1.35;twelve.forEach((t,i)=>{const c=i%nc,r=i/nc|0,nx=((c+.5)/nc*2-1)*(tall?.86:.74),ny=nr===1?0:.3-(r/(nr-1))*(tall?.68:.56)+(c%2?.05:-.02);t.home.copy(at(nx,ny,16,tmp));t.sc=sc});
+ tmp.position.copy(stops[3].p);tmp.rotation.set(stops[3].a,0,0);const hc=at(0,-.08,16,tmp);heart.position.copy(hc);hglow.position.copy(hc);heart.sc=Math.min(3.5,W/H*4.6);tmp.updateMatrixWorld();heart.quaternion.copy(tmp.quaternion)}
+size();new ResizeObserver(size).observe(cv);
+
+// pointer: drag to look around, tap to play
+let yaw=0,pit=0,ty=0,tp=0,down=null,moved=0,mx=0,my=0;const ui=e=>e.target.closest&&e.target.closest('button,input,a,.paper,#yt');
+addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,ty};moved=0});
+addEventListener('pointermove',e=>{if(down&&!ui(e)){moved=Math.max(moved,Math.hypot(e.clientX-down.x,e.clientY-down.y));ty=Math.max(-.9,Math.min(.9,down.ty+(e.clientX-down.x)/W*1.3))}
+ if(e.pointerType==='mouse'){mx=e.clientX/W-.5;my=e.clientY/H-.5}
+ if(!still&&!ui(e)&&Math.random()<.5)spark(at(e.clientX/W*2-1,1-e.clientY/H*2,9),V(rnd(-.3,.3),rnd(-.1,.5),0),cols[Math.random()*2|0],.09,rnd(.5,1.1),{g:.5})});
+const up=()=>{down=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+const near=(p,x,y)=>{const v=p.clone().project(cam);return v.z>1?1e9:Math.hypot((v.x+1)/2*W-x,(1-v.y)/2*H-y)};
+addEventListener('click',e=>{if(ui(e)||moved>12||!e.clientX&&!e.clientY)return;const x=e.clientX,y=e.clientY;
+ let b=-1,bd=Math.max(34,H*.055);if(Math.abs(prog-1)<.45)twelve.forEach((t,i)=>{const d=near(t.g.position,x,y);if(d<bd){bd=d;b=i}});if(b>=0)return openL(b);
+ if(Math.abs(prog-3)<.4&&near(heart.position,x,y)<H*.2)return $('beat').click();
+ rocket(x/W*2-1,1-y/H*2)});
+
+let prog=0,sp=null,last=performance.now(),nextR=600,nextM=3500,met=null,tt=0;const pos=V();
+function where(){const c=scrollY+innerHeight/2,m=stops.map(s=>s.el.offsetTop+s.el.offsetHeight/2),hold=stops.map(s=>Math.max(0,s.el.offsetHeight-innerHeight)/2+innerHeight*.12);
+ for(let i=0;i<m.length-1;i++){const a=m[i]+hold[i],b=m[i+1]-hold[i+1];if(c<=a)return i;if(c<b){const k=(c-a)/(b-a);return i+k*k*(3-2*k)}}return m.length-1}
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!still)tt+=dt;time.value=tt;if(hush>0&&(hush-=dt)<=0)document.body.classList.remove('hush');
+ const w=where();sp=sp===null||still?w:sp+(w-sp)*(1-Math.exp(-dt*5));prog=sp;const i=Math.min(stops.length-2,Math.floor(sp)),k=sp-i,a=stops[i],b=stops[i+1];
+ pos.lerpVectors(a.p,b.p,k);if(!down)ty*=Math.exp(-dt*.5);yaw+=(ty+(still?0:-mx*.12)-yaw)*(1-Math.exp(-dt*6));pit+=((still?0:-my*.05)-pit)*(1-Math.exp(-dt*4));
+ cam.position.copy(pos);const near0=Math.max(0,1-sp);cam.position.x+=Math.sin(yaw)*8*near0;cam.position.z-=(1-Math.cos(yaw))*8*near0;cam.rotation.set(a.a+(b.a-a.a)*k+pit,yaw,0,'YXZ');far.position.copy(cam.position);cam.updateMatrixWorld();
+ boat.position.y=.05+Math.sin(tt*.9)*.05;boat.rotation.set(Math.sin(tt*.7)*.012,0,Math.sin(tt*.8+1)*.022);
+ him.rotation.z=Math.sin(tt*.5)*.012;head.rotation.z=-.3+Math.sin(tt*.6)*.025;
+ drift.forEach((d,j)=>{let y=d.y;if(d.lake)y+=Math.sin(tt+d.q)*.03;else{d.y+=still?0:d.v*dt;if(d.y>52)d.y=2;y=d.y}const x=d.x+Math.sin(tt*.25+d.q)*(d.lake?.12:.8);E.set(Math.sin(tt*.6+d.q)*.05,d.q,Math.cos(tt*.5+d.q)*.05);M.compose(pos.set(x,y,d.z),Q.setFromEuler(E),X.set(d.s,d.s,d.s));am.setMatrixAt(j,M);gp.set([x,y+.6*d.s,d.z],j*3)});
+ am.instanceMatrix.needsUpdate=true;gg.attributes.position.needsUpdate=true;
+ for(const t of twelve){t.open+=((t.on?1:0)-t.open)*(1-Math.exp(-dt*4));t.spin=(t.spin||0)*Math.exp(-dt*2.2);t.g.position.copy(t.home);t.g.position.y+=Math.sin(tt*.8+t.q)*.14;t.g.position.x+=Math.sin(tt*.5+t.q)*.08;t.g.rotation.z=Math.sin(tt*.7+t.q)*.05;t.g.scale.setScalar(t.sc*(1+t.open*.1+Math.sin(t.spin*3.14)*.22));t.b.material.color.setRGB(.76+.24*t.open,.5+.5*t.open,.52+.48*t.open);t.gl.material.opacity=.25+.6*t.open}
+ boom*=Math.exp(-dt*1.5);const beat=still?0:Math.pow(Math.max(0,Math.sin(tt*4.4)),8)+.6*Math.pow(Math.max(0,Math.sin(tt*4.4-.9)),8);hu.b.value=beat;hu.x.value=still?0:Math.sin(Math.min(1,boom)*Math.PI)*1.15;heart.scale.setScalar(heart.sc);heart.rotation.set(stops[3].a,Math.sin(tt*.5)*.45,0,'XYZ');hglow.material.opacity=.28+beat*.2;hglow.scale.setScalar(heart.sc*(3.6+beat*.5));
+ for(let j=flying.length;j--;){const f=flying[j];f.t+=still?.2:dt;const u=f.t;f.g.position.set(f.x*Math.min(1,u/8)+Math.sin(u*.7)*.25,3.4+u*.35+u*u*.055,1-u*.75);f.g.rotation.z=Math.sin(u)*.05;
+  if(u>12){const p=f.g.position.clone();burst(p,'heart',cols[0]);const st=sprite(glow,'#fff0c0',2.6,1);st.position.copy(p);S.add(st);S.remove(f.g);flying.splice(j,1);$('said').textContent='Your wish is a star now.'}}
+ if(!still&&now>nextM){nextM=now+rnd(5000,11000);const a=at(rnd(-.7,.7),rnd(.6,.95),60);met={p:a,v:V(rnd(-1,1)<0?-30:30,-13,0),l:.95}}if(met&&(met.l-=dt)>0)for(let q=0;q<5;q++){met.p.addScaledVector(met.v,dt/5);spark(met.p,V(),cols[2],.3,.55,{g:0})}
+ if(!still&&now>nextR){const quiet=sp>.5&&sp<3.6;rocket(rnd(.5,.92)*(Math.random()<.5?-1:1),rnd(sp<.5?.0:.2,.85),0,cols[[0,1,3,4][Math.random()*4|0]]);nextR=now+(party?700:quiet?4200:2600)}
+ for(let j=rockets.length;j--;){const r=rockets[j],d=r.e.clone().sub(r.p),q=d.length();if(q<.7){burst(r.e,r.kind,r.c);rockets.splice(j,1);continue}r.p.addScaledVector(d.normalize(),Math.min(q,(9+q*1.5)*dt));spark(r.p,V(rnd(-.4,.4),-1,rnd(-.4,.4)),r.c,.36,.55)}
+ for(let j=0;j<PN;j++){const p=A[j];if(!p)continue;p.l-=dt;if(p.l<=0){A[j]=null;pp[j*3+1]=-999;pc[j*3]=pc[j*3+1]=pc[j*3+2]=0;continue}
+  if(p.t&&p.l>1.6){const e=1-Math.exp(-dt*2.6);p.x+=(p.t.x-p.x)*e+p.vx*dt;p.y+=(p.t.y-p.y)*e+p.vy*dt;p.z+=(p.t.z-p.z)*e+p.vz*dt;const q=Math.exp(-dt*2.4);p.vx*=q;p.vy*=q;p.vz*=q}
+  else{const q=Math.exp(-dt*p.k);p.vx*=q;p.vz*=q;p.vy=p.vy*q-p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt}
+  const f=Math.min(1,p.l/(p.t?1.4:p.life*.65))*(p.t&&!still?.75+.25*Math.sin(tt*9+j):1);pp[j*3]=p.x;pp[j*3+1]=p.y;pp[j*3+2]=p.z;pc[j*3]=p.c.r*f;pc[j*3+1]=p.c.g*f;pc[j*3+2]=p.c.b*f;ps[j]=p.s}
+ for(const n of['position','color','sz'])pg.attributes[n].needsUpdate=true;
+ const lake=sp<.75||sp>3.25;full.value=lake?1:0;if(lake)reflect();R.render(S,cam)}
+requestAnimationFrame(frame);
+return{writeName,release,rocket,finale,openL,get opened(){return opened}}}
+
+try{if(!window.THREE)throw 0;world=build()}catch(e){console.error(e);document.body.classList.add('nogl')}
+
+$('name').onclick=()=>{const go=()=>world?.writeName();document.fonts?.load?document.fonts.load('150px "Yeseva One"').then(go,go):go()};
+$('wf').addEventListener('submit',e=>{e.preventDefault();const v=$('wish').value.trim();if(!v){$('said').textContent='Write a wish first, then let it go.';$('wish').focus();return}
+ world?.release(v);$('wish').value='';$('wish').blur();$('said').textContent='There it goes. Keep watching it.'});
+
+/* ---------- countdown to midnight, India time ---------- */
+const goal=Date.parse('2027-01-01T00:00:00+05:30');
+function tick(){const d=Math.max(0,Math.ceil((goal-Date.now())/1000)),p=n=>String(n).padStart(2,'0');
+ if(!d){if(!party){party=true;$('clock').style.display='none';$('line').textContent='2027 is here, and my first wish is you.';world?.finale()}return}
+ $('h').textContent=p(Math.floor(d/3600));$('m').textContent=p(Math.floor(d/60)%60);$('s').textContent=p(d%60)}
+tick();setInterval(tick,500);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({w:$('wish').value,o:world?[...world.opened]:[]}));hot?.ready?.(d=>{if(d?.w)$('wish').value=d.w;d?.o?.forEach(i=>world?.openL(i))});
+}</script>
+</body></html>
