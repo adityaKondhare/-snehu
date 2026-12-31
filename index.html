@@ -30,7 +30,7 @@ button:hover,.btn:hover{background:#fff}.btn{display:inline-grid;place-items:cen
 .clock{display:flex;justify-content:center;gap:clamp(18px,4vw,36px);margin-top:16px}
 .clock b{display:block;font:400 clamp(34px,6vw,52px)/1 "Yeseva One",Georgia,serif;color:var(--glow);font-variant-numeric:tabular-nums;text-shadow:0 2px 18px #060a1e}
 .clock span{font-size:14px}
-.row .btn{padding-inline:20px}@media(max-width:480px){#hero .row{gap:8px;flex-wrap:nowrap}#hero .row>*{padding-inline:12px;font-size:15px;white-space:nowrap}}.tip{font-size:15px;margin:10px 0 0}
+.row .btn{padding-inline:20px}@media(max-width:480px){#hero .row{gap:8px;flex-wrap:nowrap}#hero .row>*{padding-inline:11px;font-size:15px;white-space:nowrap}}.tip{font-size:15px;margin:10px 0 0}
 </style>
 <section id="hero">
 <div class="top"><h1>Happy New Year, Snehu</h1><p id="line">Our countdown to 2027</p>
@@ -47,9 +47,9 @@ button:hover,.btn:hover{background:#fff}.btn{display:inline-grid;place-items:cen
 <style>
 #yt{min-height:86svh;justify-content:center}
 #yt figure{margin:26px 0 0;width:min(560px,100%);padding:10px;border-radius:22px;background:linear-gradient(160deg,#ffe3a3,#ff9a88 55%,#8fb0ff);box-shadow:0 0 60px #ff9a8855,0 20px 60px #02040f}
-#frame{aspect-ratio:16/9;min-height:200px;width:100%;border-radius:14px;overflow:hidden;background:#060a1e}#frame iframe{display:block;width:100%;height:100%;border:0}
+#yt figure[hidden]{display:none}#frame{aspect-ratio:16/9;min-height:200px;width:100%;border-radius:14px;overflow:hidden;background:#060a1e}#frame iframe{display:block;width:100%;height:100%;border:0}
 </style>
-<section id="yt"><h2>Our song</h2><p>Press play, then keep scrolling. It plays on while you explore.</p><figure><div id="frame"></div></figure></section>
+<section id="yt"><h2>Our song</h2><p id="how">Press play, then keep scrolling. It plays on while you explore.</p><figure id="fig"><div id="frame"></div></figure><p id="ask">Is the song saved on your phone? Play it here without ads.</p><button class="alt" id="own" style="margin-top:14px">Choose the song file</button><input type="file" id="file" accept="audio/*,.mp3,.m4a" hidden aria-label="Choose the song file"></section>
 
 <section id="lans">
 <h2>Twelve lanterns are waiting for you</h2><p>Each one holds a wish for a month of your 2027. Tap to open them.</p>
@@ -105,12 +105,26 @@ const song='C4 1,F4 1.5,F4 .5,F4 1,A4 1,G4 1.5,F4 .5,G4 1,A4 1,F4 1.5,F4 .5,A4 1
 function note(f,at,v,len){for(const[m,a]of[[1,1],[2,.35],[4,.1]]){const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f*m;q.gain.setValueAtTime(0,at);q.gain.linearRampToValueAtTime(v*a,at+.012);q.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(q).connect(ac.destination);o.start(at);o.stop(at+len)}}
 function sing(){let at=ac.currentTime+.1;const b=.62;song.forEach(([n,d])=>{note(F[n]*2,at,.12,1.8);if(+d>=1.5)note(F[n]/2,at,.08,2.4);at+=d*b});timer=setTimeout(sing,(at-ac.currentTime+1)*1000)}
 const chime=i=>{if(ac)note([349.2,392,440,523.3,587.3][i%5]*(i>4?2:1)*(i>9?2:1),ac.currentTime,.1,1.6)};
-// our song: YouTube's own player, set in the page, from 0:23
-let songOn=false;
-const player=auto=>{const f=document.createElement('iframe');f.title='Our song';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.src='https://www.youtube.com/embed/8SYPKQMW_2Q?start=23&playsinline=1&rel=0'+(auto?'&autoplay=1':'');$('frame').replaceChildren(f);songOn=auto;$('song').textContent=auto?'Stop our song':'Play our song'};
+// our song: YouTube's own player from 0:23, or a file she picks on her own device (never uploaded)
+const YT='https://www.youtube.com',START=23,tune=new Audio();let yt,started=false,songOn=false,own=false;
+const label=on=>{songOn=on;$('song').textContent=on?'Pause our song':'Play our song';$('own').textContent=!own?'Choose the song file':on?'Pause':'Play'};
+const send=(func,...args)=>yt.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),YT);
+const player=auto=>{yt=document.createElement('iframe');yt.title='Our song';yt.allow='autoplay; encrypted-media; picture-in-picture';yt.allowFullscreen=true;yt.referrerPolicy='strict-origin-when-cross-origin';
+ yt.src=YT+'/embed/8SYPKQMW_2Q?start=23&playsinline=1&rel=0&enablejsapi=1'+(location.origin.startsWith('http')?'&origin='+encodeURIComponent(location.origin):'')+(auto?'&autoplay=1':'');
+ yt.onload=()=>yt.contentWindow.postMessage(JSON.stringify({event:'listening',id:'song'}),YT);$('frame').replaceChildren(yt)};
+addEventListener('message',e=>{if(own||e.origin!==YT||e.source!==yt.contentWindow)return;let d;try{d=JSON.parse(e.data)}catch(x){return}
+ const st=d.event==='onStateChange'?d.info:d.info?.playerState;if(st===1){started=true;if(ac)$('play').click();label(true)}else if(st===2)label(false);else if(st===0){label(false);send('seekTo',START,true);send('playVideo')}});
+const songPause=()=>{if(own)tune.pause();else send('pauseVideo');label(false)};
+const songPlay=()=>{if(ac)$('play').click();if(own)tune.play().catch(()=>label(false));else if(started)send('playVideo');else{started=true;player(true);$('yt').scrollIntoView({behavior:still?'auto':'smooth',block:'center'})}label(true)};
+$('song').onclick=()=>songOn?songPause():songPlay();
+$('own').onclick=()=>own?(songOn?songPause():songPlay()):$('file').click();
+$('file').onchange=e=>{const x=e.target.files[0];if(x){tune.src=URL.createObjectURL(x);tune.load()}};
+const cue=()=>{tune.currentTime=tune.duration>START+5?START:0};
+tune.onloadedmetadata=()=>{own=true;$('fig').hidden=$('ask').hidden=true;$('frame').replaceChildren();$('how').textContent='Playing from your phone, with no ads. Keep scrolling while you listen.';cue();songPlay()};
+tune.onended=()=>{cue();songPlay()};tune.onerror=()=>{$('how').textContent='That file wouldn’t play. Try another one, or use the video.'};
+tune.onplay=()=>label(true);tune.onpause=()=>label(false);
 player(false);
-$('song').onclick=()=>{if(songOn)return player(false);if(ac)$('play').click();player(true);$('yt').scrollIntoView({behavior:still?'auto':'smooth',block:'center'})};
-$('play').onclick=()=>{if(!ac&&songOn)player(false);if(ac){clearTimeout(timer);ac.close();ac=null;$('play').textContent='Music';return}
+$('play').onclick=()=>{if(!ac&&songOn)songPause();if(ac){clearTimeout(timer);ac.close();ac=null;$('play').textContent='Music';return}
  try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();sing();$('play').textContent='Stop'}catch(e){ac=null;$('play').textContent='No sound'}};
 
 /* ---------- 3D world ---------- */
